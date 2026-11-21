@@ -5,12 +5,13 @@ import { prisma } from '@/lib/prisma';
 import { EventHeroCover, ArtistAvatar, NewsCardCover } from './EventImages';
 
 interface EventPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
+export async function generateMetadata(props: EventPageProps): Promise<Metadata> {
+  const params = await props.params;
   const { slug } = params;
   const event = await prisma.event.findFirst({
     where: { slug, isPublished: true },
@@ -57,7 +58,8 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
 
 export const revalidate = 60; // ISR 60s
 
-export default async function EventDetailPage({ params }: EventPageProps) {
+export default async function EventDetailPage(props: EventPageProps) {
+  const params = await props.params;
   const { slug } = params;
 
   const event = await prisma.event.findFirst({

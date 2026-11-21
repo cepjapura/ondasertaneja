@@ -39,7 +39,7 @@ export const sessionOptions: SessionOptions = {
  * Obtém a sessão criptografada a partir dos cookies da requisição.
  */
 export async function getAdminSession() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const session = await getIronSession<AdminSessionData>(cookieStore, sessionOptions);
   return session;
 }
