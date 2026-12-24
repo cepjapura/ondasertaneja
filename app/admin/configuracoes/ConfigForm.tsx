@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useTransition, useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import React, { useActionState, useState, useTransition, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import {
   savePlaylistConfigAction,
   saveRadioConfigAction,
@@ -113,19 +113,19 @@ export default function ConfigForm({
   sponsorStats,
 }: ConfigFormProps) {
   // Formulário 1: Playlist da Onda
-  const [playlistState, playlistFormAction] = useFormState(savePlaylistConfigAction, null);
+  const [playlistState, playlistFormAction] = useActionState(savePlaylistConfigAction, null);
   const [playlistUrl, setPlaylistUrl] = useState(initialPlaylistUrl);
   const [playlistClearFeedback, setPlaylistClearFeedback] = useState<string | null>(null);
   const [isPendingPlaylistClear, startPlaylistClear] = useTransition();
 
   // Formulário 2: Link da Rádio ao Vivo
-  const [radioState, radioFormAction] = useFormState(saveRadioConfigAction, null);
+  const [radioState, radioFormAction] = useActionState(saveRadioConfigAction, null);
   const [streamUrl, setStreamUrl] = useState(initialStreamUrl);
   const [radioClearFeedback, setRadioClearFeedback] = useState<string | null>(null);
   const [isPendingRadioClear, startRadioClear] = useTransition();
 
   // Formulário 3: Patrocinador Oficial (Alessandro Mioto)
-  const [sponsorState, sponsorFormAction] = useFormState(saveSponsorConfigAction, null);
+  const [sponsorState, sponsorFormAction] = useActionState(saveSponsorConfigAction, null);
   const [sponsorUrl, setSponsorUrl] = useState(initialSponsorUrl);
   const [sponsorClearFeedback, setSponsorClearFeedback] = useState<string | null>(null);
   const [isPendingSponsorClear, startSponsorClear] = useTransition();

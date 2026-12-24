@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 
 interface NewsPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({ params }: NewsPageProps): Promise<Metadata> {
+export async function generateMetadata(props: NewsPageProps): Promise<Metadata> {
+  const params = await props.params;
   const { slug } = params;
   const noticia = await prisma.news.findFirst({
     where: { slug, isPublished: true },
@@ -73,7 +74,8 @@ function parseContentParagraphs(contentJson: string): string[] {
   return [];
 }
 
-export default async function NewsDetailPage({ params }: NewsPageProps) {
+export default async function NewsDetailPage(props: NewsPageProps) {
+  const params = await props.params;
   const { slug } = params;
 
   const noticia = await prisma.news.findFirst({

@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 
 interface SearchPageProps {
-  searchParams: {
+  searchParams: Promise<{
     q?: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({ searchParams }: SearchPageProps): Promise<Metadata> {
+export async function generateMetadata(props: SearchPageProps): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const query = searchParams.q?.trim() || '';
   const title = query ? `Busca por "${query}" | Onda Sertaneja` : 'Busca | Onda Sertaneja';
 
@@ -22,7 +23,8 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
   };
 }
 
-export default async function SearchPage({ searchParams }: SearchPageProps) {
+export default async function SearchPage(props: SearchPageProps) {
+  const searchParams = await props.searchParams;
   const query = searchParams.q?.trim() || '';
 
   let artists: any[] = [];

@@ -24,7 +24,7 @@ import { validateSponsorUrl } from '@/lib/sponsor';
  * Server Action de Login com proteção contra Timing Attack e Rate Limit.
  */
 export async function loginAction(prevState: any, formData: FormData) {
-  const reqHeaders = headers();
+  const reqHeaders = await headers();
   const ip = getClientIp(reqHeaders);
   const rawEmail = (formData.get('email') as string) || '';
   const email = cleanEmail(rawEmail);

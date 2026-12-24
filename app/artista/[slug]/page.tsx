@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 
 interface ArtistPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 // 1. GERAÇÃO DE METADATA DINÂMICA (SEO)
-export async function generateMetadata({ params }: ArtistPageProps): Promise<Metadata> {
+export async function generateMetadata(props: ArtistPageProps): Promise<Metadata> {
+  const params = await props.params;
   const { slug } = params;
   const artist = await prisma.artist.findUnique({
     where: { slug },
@@ -59,7 +60,8 @@ export async function generateMetadata({ params }: ArtistPageProps): Promise<Met
 }
 
 // 2. COMPONENTE SSR DA PÁGINA DO ARTISTA
-export default async function ArtistPage({ params }: ArtistPageProps) {
+export default async function ArtistPage(props: ArtistPageProps) {
+  const params = await props.params;
   const { slug } = params;
 
   // Buscar dados diretamente do banco de dados (Server-Side Rendering)

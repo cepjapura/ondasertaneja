@@ -4,14 +4,15 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 
 interface CityPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 const getBaseUrl = () => process.env.NEXT_PUBLIC_SITE_URL || 'https://www.ondasertaneja.com.br';
 
-export async function generateMetadata({ params }: CityPageProps): Promise<Metadata> {
+export async function generateMetadata(props: CityPageProps): Promise<Metadata> {
+  const params = await props.params;
   const { slug } = params;
   const city = await prisma.city.findUnique({
     where: { slug },
@@ -68,7 +69,8 @@ function getStartOfTodayInBrazil(): Date {
   return new Date(Date.UTC(year, month, day, 3, 0, 0, 0));
 }
 
-export default async function CityDetailPage({ params }: CityPageProps) {
+export default async function CityDetailPage(props: CityPageProps) {
+  const params = await props.params;
   const { slug } = params;
 
   // 1. CÁLCULO REAL DO INÍCIO DO DIA NO TIMEZONE BRASIL (America/Sao_Paulo)

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import React, { useActionState, useRef, useEffect, useState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { createVideoAction, suggestVideoSectionAction } from '../actions';
 import { VideoSection } from '@/lib/videos';
 
@@ -33,7 +33,7 @@ function SubmitButton() {
 }
 
 export default function VideoForm() {
-  const [state, formAction] = useFormState(createVideoAction, null);
+  const [state, formAction] = useActionState(createVideoAction, null);
   const formRef = useRef<HTMLFormElement>(null);
   const [url, setUrl] = useState('');
   const [section, setSection] = useState<VideoSection>('TOP_VIDEOS');
