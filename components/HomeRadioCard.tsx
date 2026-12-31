@@ -713,7 +713,7 @@ export default function HomeRadioCard({
       {!isAvailable && (
         <div className="home-theme-bar" role="group" aria-label="Escolher playlist">
           {[
-            ...(weeklyEmbedUrl ? [{ key: null as string | null, label: 'Lançamentos' }] : []),
+            ...(weeklyEmbedUrl ? [{ key: null as string | null, label: 'Da Semana' }] : []),
             ...THEMED_PLAYLISTS.map((t) => ({ key: t.key as string | null, label: t.label })),
           ].map((item) => (
             <button
