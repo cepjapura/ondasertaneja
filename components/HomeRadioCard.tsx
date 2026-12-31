@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAudio } from '@/contexts/AudioContext';
 import { getPlaylistEmbedUrl } from '@/lib/playlist';
+import { THEMED_PLAYLISTS } from '@/lib/themedPlaylists';
 import HomeSponsorBanner from '@/components/HomeSponsorBanner';
 
 interface Props {
@@ -28,7 +29,7 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 function getSavedProgress(key: string | null): PlaylistProgress | null {
   if (!key || typeof window === 'undefined') return null;
   try {
-    const raw = localStorage.getItem('onda_playlist_progress');
+    const raw = localStorage.getItem(`onda_playlist_progress:${key}`);
     if (!raw) return null;
     const data = JSON.parse(raw) as PlaylistProgress;
     if (data && data.playlistKey === key && typeof data.savedAt === 'number') {
@@ -38,7 +39,7 @@ function getSavedProgress(key: string | null): PlaylistProgress | null {
       }
     }
     // Senão, apague o progresso antigo
-    localStorage.removeItem('onda_playlist_progress');
+    localStorage.removeItem(`onda_playlist_progress:${key}`);
   } catch {
     // Modo anônimo ou storage bloqueado
   }
@@ -104,11 +105,22 @@ export default function HomeRadioCard({
     initialPlaylistEmbedUrl ||
     (initialPlaylistUrl ? getPlaylistEmbedUrl(initialPlaylistUrl) : null);
 
-  const [playlistEmbedUrl, setPlaylistEmbedUrl] = useState<string | null>(initialEmbed);
-  const [playlistTitle, setPlaylistTitle] = useState<string>(initialPlaylistTitle || 'Playlist da Onda');
-  const [playlistKey, setPlaylistKey] = useState<string | null>(initialPlaylistKey || null);
-  const [playlistVideoIds, setPlaylistVideoIds] = useState<string[]>(initialPlaylistVideoIds || []);
-  const [playlistListId, setPlaylistListId] = useState<string | null>(initialPlaylistListId || null);
+  const [weeklyEmbedUrl, setPlaylistEmbedUrl] = useState<string | null>(initialEmbed);
+  const [weeklyTitle, setPlaylistTitle] = useState<string>(initialPlaylistTitle || 'Playlist da Onda');
+  const [weeklyKey, setPlaylistKey] = useState<string | null>(initialPlaylistKey || null);
+  const [weeklyVideoIds, setPlaylistVideoIds] = useState<string[]>(initialPlaylistVideoIds || []);
+  const [weeklyListId, setPlaylistListId] = useState<string | null>(initialPlaylistListId || null);
+
+  // Playlist temática escolhida (null = playlist da semana)
+  const [themeKey, setThemeKey] = useState<string | null>(null);
+  const theme = THEMED_PLAYLISTS.find((t) => t.key === themeKey) ?? null;
+  const playlistEmbedUrl = theme
+    ? `https://www.youtube-nocookie.com/embed/${theme.videoIds[0]}?enablejsapi=1`
+    : weeklyEmbedUrl;
+  const playlistTitle = theme ? `${theme.label} (${theme.videoIds.length} músicas)` : weeklyTitle;
+  const playlistKey = theme ? theme.key : weeklyKey;
+  const playlistVideoIds = theme ? theme.videoIds : weeklyVideoIds;
+  const playlistListId = theme ? null : weeklyListId;
 
   const [showIframe, setShowIframe] = useState(false);
   const [savedProgress, setSavedProgress] = useState<PlaylistProgress | null>(null);
@@ -221,7 +233,7 @@ export default function HomeRadioCard({
         savedAt: Date.now(),
       };
 
-      localStorage.setItem('onda_playlist_progress', JSON.stringify(progress));
+      localStorage.setItem(`onda_playlist_progress:${currentKey}`, JSON.stringify(progress));
       setSavedProgress(progress);
     } catch {
       // Modo anônimo / storage desabilitado
@@ -286,6 +298,17 @@ export default function HomeRadioCard({
 
   const handlePlayFromBeginning = () => {
     shouldResumeRef.current = false;
+    handleOpenPlaylist();
+  };
+
+  const handleSelectPlaylist = (key: string | null) => {
+    if (key === themeKey && showIframe) return;
+    saveCurrentProgress();
+    const nextKey = key ?? weeklyKey;
+    const saved = getSavedProgress(nextKey);
+    setSavedProgress(saved);
+    shouldResumeRef.current = Boolean(saved);
+    setThemeKey(key);
     handleOpenPlaylist();
   };
 
@@ -405,7 +428,7 @@ export default function HomeRadioCard({
                   : (playlistVideoIds.length > 0 && currentIndex >= playlistVideoIds.length - 1);
 
                 if (isLast) {
-                  localStorage.removeItem('onda_playlist_progress');
+                  localStorage.removeItem(`onda_playlist_progress:${playlistKeyRef.current}`);
                   setSavedProgress(null);
                 } else {
                   saveCurrentProgress();
@@ -646,7 +669,7 @@ export default function HomeRadioCard({
                 </div>
               ) : (
                 // O player carrega dentro do card, altura celular 390px
-                <div className="home-playlist-iframe-container">
+                <div key={playlistKey ?? 'playlist'} className="home-playlist-iframe-container">
                   {playlistEmbedUrl?.includes('spotify.com') ? (
                     <iframe
                       className="home-playlist-iframe"
@@ -686,6 +709,25 @@ export default function HomeRadioCard({
 
         <HomeSponsorBanner sponsorUrl={sponsorUrl} isPlaylistOpen={showIframe} />
       </div>
+
+      {!isAvailable && (
+        <div className="home-theme-bar" role="group" aria-label="Escolher playlist">
+          {[
+            ...(weeklyEmbedUrl ? [{ key: null as string | null, label: 'Lançamentos' }] : []),
+            ...THEMED_PLAYLISTS.map((t) => ({ key: t.key as string | null, label: t.label })),
+          ].map((item) => (
+            <button
+              key={item.key ?? 'semana'}
+              type="button"
+              className={`home-pill-btn ${themeKey === item.key ? 'is-active' : ''}`}
+              aria-pressed={themeKey === item.key}
+              onClick={() => handleSelectPlaylist(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

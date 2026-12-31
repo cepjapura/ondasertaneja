@@ -3880,3 +3880,20 @@ textarea:focus {
   70% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(230, 126, 34, 0); }
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 126, 34, 0); }
 }
+
+/* Playlists temáticas na home */
+.home-theme-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.home-theme-bar .home-pill-btn {
+  cursor: pointer;
+  font-family: inherit;
+}
+.home-theme-bar .home-pill-btn.is-active {
+  background: #C2461A;
+  border-color: #C2461A;
+  color: #fff;
+}
